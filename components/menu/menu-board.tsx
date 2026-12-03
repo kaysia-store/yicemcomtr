@@ -16,6 +16,7 @@ import {
 import type { ExtraPickState } from "@/lib/extra-selection";
 import { formatPrice, menuImageFit } from "@/lib/format";
 import { productNeedsConfiguration } from "@/lib/menu-extras";
+import { menuClosure } from "@/lib/opening-hours";
 import { place } from "@/lib/place";
 import type { MenuCategory, MenuPayload, MenuProduct } from "@/lib/types";
 import { CartSheet } from "@/components/menu/cart-sheet";
@@ -97,7 +98,9 @@ export function MenuBoard({ menu }: { menu: MenuPayload }) {
   const showAll = active === ALL_CATEGORY;
   const allProducts = useMemo(() => visible.flatMap((category) => category.products), [visible]);
   const itemCount = cartCount(cart);
-  const cartEnabled = menu.orderEnabled || menu.whatsappEnabled;
+  const closure = useMenuClosure();
+  const orderingOpen = !closure.closed;
+  const cartEnabled = orderingOpen && (menu.orderEnabled || menu.whatsappEnabled);
 
   useEffect(() => {
     setCart(readCart());
@@ -443,6 +446,11 @@ export function MenuBoard({ menu }: { menu: MenuPayload }) {
               </div>
             ) : null}
           </header>
+          {closure.closed ? (
+            <p className="bg-accent px-4 py-2 text-center text-sm leading-5 text-white" role="status">
+              {t(closure.next === "laterToday" ? "closedLaterToday" : closure.next === "monday" ? "closedMonday" : "closedTomorrow")}
+            </p>
+          ) : null}
         </div>
 
         {languageOpen && menu.languages.length > 1 ? (
@@ -556,8 +564,8 @@ export function MenuBoard({ menu }: { menu: MenuPayload }) {
         <OrderDock
           cart={cart}
           count={itemCount}
-          orderEnabled={menu.orderEnabled}
-          whatsappEnabled={menu.whatsappEnabled}
+          orderEnabled={orderingOpen && menu.orderEnabled}
+          whatsappEnabled={orderingOpen && menu.whatsappEnabled}
           onOpenCart={() => {
             setCallOpen(false);
             setCartOpen(true);
@@ -890,6 +898,15 @@ function PinIcon({ className = "size-4" }: { className?: string }) {
       <circle cx="12" cy="11" r="2" stroke="currentColor" strokeWidth="1.6" />
     </svg>
   );
+}
+
+function useMenuClosure() {
+  const [closure, setClosure] = useState(() => menuClosure());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClosure(menuClosure()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return closure;
 }
 
 function SearchIcon() {

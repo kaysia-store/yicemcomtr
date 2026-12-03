@@ -77,8 +77,9 @@ function leafExtraAmount(extra: MenuExtra, pick: ExtraPickState) {
 
 export function extraAmount(extra: MenuExtra, pick: ExtraPickState) {
   if (extra.kind === "fixed" || extra.kind === "list") return leafExtraAmount(extra, pick);
-  if (!extraIsActive(extra, pick) || pick.menuProductIds.length === 0) return 0;
+  if (!extraIsActive(extra, pick)) return 0;
   let sum = extra.price;
+  if (pick.menuProductIds.length === 0) return sum;
   for (const product of extra.menuProducts) {
     if (!pick.menuProductIds.includes(product.id)) continue;
     for (const feature of product.features) {
@@ -205,36 +206,50 @@ export function menuProductsChosen(extra: MenuExtra, pick: ExtraPickState) {
 export type ConfigStep =
   | { type: "features" }
   | { type: "extra"; extraId: string }
+  | { type: "menu-offers"; extraIds: string[] }
   | { type: "menu-products"; extraId: string }
   | { type: "menu-features"; extraId: string; productId: string }
   | { type: "menu-extra"; extraId: string; productId: string; nestedExtraId: string }
   | { type: "ingredients" };
 
+function pushMenuFollowups(steps: ConfigStep[], extra: MenuExtra, picks: Record<string, ExtraPickState>) {
+  const pick = picks[extra.id] ?? emptyExtraPick();
+  if (!extraIsActive(extra, pick)) return;
+  steps.push({ type: "menu-products", extraId: extra.id });
+  for (const menuProduct of extra.menuProducts) {
+    if (!pick.menuProductIds.includes(menuProduct.id)) continue;
+    if (menuProduct.features.length > 0) {
+      steps.push({ type: "menu-features", extraId: extra.id, productId: menuProduct.id });
+    }
+    for (const nested of menuProduct.extras) {
+      steps.push({
+        type: "menu-extra",
+        extraId: extra.id,
+        productId: menuProduct.id,
+        nestedExtraId: nested.id,
+      });
+    }
+  }
+}
+
 export function buildConfigSteps(product: MenuProduct, picks: Record<string, ExtraPickState>): ConfigStep[] {
   const steps: ConfigStep[] = [];
   if (product.features.length > 0) steps.push({ type: "features" });
 
+  const optionalMenus = product.extras.filter((extra) => extra.kind === "menu" && !extra.required);
+  let offersPlaced = false;
+
   for (const extra of product.extras) {
+    if (extra.kind === "menu" && !extra.required) {
+      if (offersPlaced) continue;
+      steps.push({ type: "menu-offers", extraIds: optionalMenus.map((item) => item.id) });
+      for (const offer of optionalMenus) pushMenuFollowups(steps, offer, picks);
+      offersPlaced = true;
+      continue;
+    }
     steps.push({ type: "extra", extraId: extra.id });
     if (extra.kind !== "menu") continue;
-    const pick = picks[extra.id] ?? emptyExtraPick();
-    // Ürün listesi, müşteri menüyü kabul ettikten sonra. Zorunlu menü kabul edilmiş sayılır.
-    if (!extraIsActive(extra, pick)) continue;
-    steps.push({ type: "menu-products", extraId: extra.id });
-    for (const menuProduct of extra.menuProducts) {
-      if (!pick.menuProductIds.includes(menuProduct.id)) continue;
-      if (menuProduct.features.length > 0) {
-        steps.push({ type: "menu-features", extraId: extra.id, productId: menuProduct.id });
-      }
-      for (const nested of menuProduct.extras) {
-        steps.push({
-          type: "menu-extra",
-          extraId: extra.id,
-          productId: menuProduct.id,
-          nestedExtraId: nested.id,
-        });
-      }
-    }
+    pushMenuFollowups(steps, extra, picks);
   }
 
   if (product.ingredients.trim()) steps.push({ type: "ingredients" });

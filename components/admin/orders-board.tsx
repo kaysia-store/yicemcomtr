@@ -315,17 +315,16 @@ export function OrdersBoard({
                 {order.items.map((item, index) => (
                   <li key={`${order.id}-${index}`}>
                     {item.quantity}× {item.name}
-                    {item.optionNames.length ? ` (${item.optionNames.join(", ")})` : ""}
-                    {item.removedIngredients.length > 0 ? (
-                      <span className="mt-0.5 block text-xs text-muted">
-                        Çıkarılacaklar:
-                        {item.removedIngredients.map((name) => (
-                          <span className="block" key={name}>
-                            - {name}
-                          </span>
-                        ))}
+                    {item.optionNames.map((name, optionIndex) => (
+                      <span className="mt-0.5 block text-xs text-muted" key={`${name}-${optionIndex}`}>
+                        {name}
                       </span>
-                    ) : null}
+                    ))}
+                    {item.removedIngredients.map((name, optionIndex) => (
+                      <span className="mt-0.5 block text-xs text-muted" key={`out-${name}-${optionIndex}`}>
+                        - {name}
+                      </span>
+                    ))}
                   </li>
                 ))}
               </ul>
@@ -380,16 +379,16 @@ export function OrdersBoard({
               {printOrder.items.map((item, index) => (
                 <li key={`${printOrder.id}-modal-${index}`}>
                   {item.quantity}× {item.name}
-                  {item.removedIngredients.length > 0 ? (
-                    <span className="mt-0.5 block text-xs text-muted">
-                      Çıkarılacaklar:
-                      {item.removedIngredients.map((name) => (
-                        <span className="block" key={name}>
-                          - {name}
-                        </span>
-                      ))}
+                  {item.optionNames.map((name, optionIndex) => (
+                    <span className="mt-0.5 block text-xs text-muted" key={`${name}-${optionIndex}`}>
+                      {name}
                     </span>
-                  ) : null}
+                  ))}
+                  {item.removedIngredients.map((name, optionIndex) => (
+                    <span className="mt-0.5 block text-xs text-muted" key={`out-${name}-${optionIndex}`}>
+                      - {name}
+                    </span>
+                  ))}
                 </li>
               ))}
             </ul>

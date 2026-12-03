@@ -67,15 +67,16 @@ export function Receipt({
                 </span>
                 <span className="shrink-0 tabular-nums">{formatCartMoney(item.unitPrice * item.quantity)}</span>
               </div>
-              {item.optionNames.length > 0 ? <p className="text-[10px]">+ {item.optionNames.join(", ")}</p> : null}
-              {item.removedIngredients.length > 0 ? (
-                <div className="text-[10px]">
-                  <p>Çıkarılacaklar:</p>
-                  {item.removedIngredients.map((name) => (
-                    <p key={name}>- {name}</p>
-                  ))}
-                </div>
-              ) : null}
+              {item.optionNames.map((name, index) => (
+                <p className="pl-2" key={`${name}-${index}`}>
+                  {name}
+                </p>
+              ))}
+              {item.removedIngredients.map((name, index) => (
+                <p className="pl-2" key={`out-${name}-${index}`}>
+                  - {name}
+                </p>
+              ))}
             </li>
           ))}
         </ul>

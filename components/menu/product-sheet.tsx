@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { parseIngredients } from "@/lib/cart";
 import {
   buildConfigSteps,
+  type ConfigStep,
   defaultExtraPicks,
   emptyExtraPick,
   ensureNestedDefaults,
@@ -242,19 +243,19 @@ function ExtraStep({
         {extra.required ? (
           <p className="mt-2 text-sm text-muted">{t("menuExtraNext")}</p>
         ) : (
-          <div className="mt-2 grid gap-2">
-            <label className="flex items-center justify-between gap-3 rounded-2xl border border-line px-3 py-3 text-sm">
-              <span className="flex items-center gap-2">
-                <input
-                  checked={accepted}
-                  name={`extra-offer-${extra.id}`}
-                  onChange={() => onAccept?.()}
-                  type="radio"
-                />
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <label className="flex items-center gap-2 rounded-2xl border border-line px-3 py-3 text-sm">
+              <input
+                checked={accepted}
+                name={`extra-offer-${extra.id}`}
+                onChange={() => onAccept?.()}
+                type="radio"
+              />
+              <span>
                 {t("addExtra")}
-              </span>
-              <span className="shrink-0 tabular-nums text-muted">
-                {extra.price > 0 ? `+${formatPrice(extra.price)}` : includedLabel}
+                <span className="mt-0.5 block text-xs tabular-nums text-muted">
+                  {extra.price > 0 ? `+${formatPrice(extra.price)}` : includedLabel}
+                </span>
               </span>
             </label>
             <label className="flex items-center gap-2 rounded-2xl border border-line px-3 py-3 text-sm">
@@ -394,6 +395,14 @@ export function ProductSheet({
   function stepReady() {
     if (!step) return canProceedFeatures && canProceedExtras;
     if (step.type === "features") return canProceedFeatures;
+    if (step.type === "menu-offers") {
+      return step.extraIds.every((extraId) => {
+        const extra = product.extras.find((item) => item.id === extraId);
+        if (!extra) return true;
+        const pick = extraPicks[extra.id] ?? emptyExtraPick();
+        return extraIsActive(extra, pick) || Boolean(declined[extra.id]);
+      });
+    }
     if (step.type === "extra") {
       const extra = product.extras.find((item) => item.id === step.extraId);
       if (!extra) return true;
@@ -491,6 +500,37 @@ export function ProductSheet({
           requiredLabel={t("requiredChoice")}
           selected={selected}
         />
+      );
+    }
+    if (step.type === "menu-offers") {
+      return (
+        <>
+          {step.extraIds.map((extraId) => {
+            const extra = product.extras.find((item) => item.id === extraId);
+            if (!extra) return null;
+            const pick = extraPicks[extra.id] ?? emptyExtraPick();
+            return (
+              <ExtraStep
+                accepted={extraIsActive(extra, pick)}
+                declined={Boolean(declined[extra.id]) && !extraIsActive(extra, pick)}
+                extra={extra}
+                includedLabel={t("included")}
+                key={extra.id}
+                onAccept={() => acceptMenu(extra)}
+                onChange={(next) =>
+                  setExtraPicks((current) => ({
+                    ...current,
+                    [extra.id]: ensureNestedDefaults(extra, next),
+                  }))
+                }
+                onDecline={() => declineMenu(extra)}
+                part="menu-choice"
+                pick={pick}
+                requiredLabel={t("requiredChoice")}
+              />
+            );
+          })}
+        </>
       );
     }
     if (step.type === "extra" || step.type === "menu-products") {
@@ -598,6 +638,29 @@ export function ProductSheet({
     return null;
   }
 
+  function currentStepName(current: ConfigStep) {
+    if (current.type === "features") return product.features.map((feature) => feature.name).join(" · ");
+    if (current.type === "ingredients") return t("ingredients");
+    if (current.type === "menu-offers") {
+      if (current.extraIds.length === 1) {
+        return product.extras.find((extra) => extra.id === current.extraIds[0])?.name ?? t("extrasStep");
+      }
+      return t("extrasStep");
+    }
+    const extra = product.extras.find((item) => item.id === current.extraId);
+    if (current.type === "menu-features") {
+      const menuProduct = extra?.menuProducts.find((item) => item.id === current.productId);
+      return menuProduct?.features.map((feature) => feature.name).join(" · ") || extra?.name || "";
+    }
+    if (current.type === "menu-extra") {
+      const nested = extra?.menuProducts
+        .find((item) => item.id === current.productId)
+        ?.extras.find((item) => item.id === current.nestedExtraId);
+      return nested?.name ?? extra?.name ?? "";
+    }
+    return extra?.name ?? "";
+  }
+
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
       <button aria-label={t("close")} className="absolute inset-0 bg-black/60" onClick={onClose} type="button" />
@@ -627,9 +690,10 @@ export function ProductSheet({
           </div>
           <p className="mt-2 text-lg font-medium text-accent tabular-nums">{formatPrice(total)}</p>
           {product.description ? <p className="mt-4 leading-7 text-ink">{product.description}</p> : null}
-          {steps.length > 1 ? (
+          {step ? (
             <p className="mt-3 text-xs text-muted">
-              {stepIndex + 1} / {steps.length}
+              {steps.length > 1 ? `${stepIndex + 1} / ${steps.length} · ` : null}
+              {currentStepName(step)}
             </p>
           ) : null}
           {renderStep()}
@@ -646,7 +710,7 @@ export function ProductSheet({
             </div>
           ) : null}
         </div>
-        {cartEnabled ? (
+        {cartEnabled || steps.length > 0 ? (
           <div className="flex items-center gap-3 border-t border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {steps.length > 0 && stepIndex > 0 ? (
               <button className="btn btn-secondary" onClick={() => setStepIndex((value) => Math.max(0, value - 1))} type="button">
@@ -665,7 +729,7 @@ export function ProductSheet({
               >
                 {t("nextStep")}
               </button>
-            ) : (
+            ) : cartEnabled ? (
               <>
                 <div className="flex items-center gap-2">
                   <button
@@ -698,7 +762,7 @@ export function ProductSheet({
                   {t("addToCart")} · {formatPrice(total)}
                 </button>
               </>
-            )}
+            ) : null}
           </div>
         ) : null}
       </div>

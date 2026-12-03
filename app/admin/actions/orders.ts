@@ -14,6 +14,7 @@ import {
   type MealCardBrandId,
   type PaymentMethod,
 } from "@/lib/cart";
+import { menuClosure } from "@/lib/opening-hours";
 import { linesToOrderItems, mapOrderSettings, type OrderStatus } from "@/lib/orders";
 import { revalidateMenu } from "@/lib/revalidate";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -56,6 +57,7 @@ export async function placeOrder(input: {
   }
   if (note.length > 400) return { ok: false, message: "Not çok uzun." };
   if (!input.lines.length) return { ok: false, message: "Sepet boş." };
+  if (menuClosure().closed) return { ok: false, message: "Şu an kapalıyız. Sipariş açılış saatinden sonra alınır." };
 
   const supabase = createPublicClient();
   if (!supabase) return { ok: false, message: "Supabase bağlantısı yok." };

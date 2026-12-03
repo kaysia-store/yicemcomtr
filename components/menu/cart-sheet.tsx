@@ -162,12 +162,16 @@ export function CartSheet({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium leading-5">{line.name}</p>
-                      {line.optionNames.length > 0 ? (
-                        <p className="mt-1 text-xs text-muted">{line.optionNames.join(" · ")}</p>
-                      ) : null}
-                      {line.removedIngredients.length > 0 ? (
-                        <p className="mt-1 text-xs text-danger line-through">{line.removedIngredients.join(" · ")}</p>
-                      ) : null}
+                      {line.optionNames.map((name, index) => (
+                        <p className="mt-0.5 text-xs text-muted" key={`${name}-${index}`}>
+                          {name}
+                        </p>
+                      ))}
+                      {line.removedIngredients.map((name, index) => (
+                        <p className="mt-0.5 text-xs text-danger line-through" key={`out-${name}-${index}`}>
+                          {name}
+                        </p>
+                      ))}
                     </div>
                     <p className="shrink-0 text-sm font-medium text-accent tabular-nums">
                       {formatCartMoney(line.unitPrice * line.quantity)}

@@ -287,8 +287,8 @@ export function whatsappOrderUrl(cart: CartState, restaurantName: string) {
   lines.push("");
   for (const line of cart.lines) {
     lines.push(`• ${line.quantity}× ${line.name} — ${formatCartMoney(line.unitPrice * line.quantity)}`);
-    if (line.optionNames.length > 0) lines.push(`  Seçenek: ${line.optionNames.join(", ")}`);
-    if (line.removedIngredients.length > 0) lines.push(`  Çıkarılan: ${line.removedIngredients.join(", ")}`);
+    for (const name of line.optionNames) lines.push(`  ${name}`);
+    for (const name of line.removedIngredients) lines.push(`  - ${name}`);
   }
   lines.push("");
   lines.push(`Toplam: ${formatCartMoney(cartTotal(cart))}`);
