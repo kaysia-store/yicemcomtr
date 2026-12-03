@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { setMenuPublicEnabled } from "@/app/admin/actions/orders";
 
-export function MenuPublicToggle({ open }: { open: boolean }) {
+export function MenuPublicToggle({ open, compact = false }: { open: boolean; compact?: boolean }) {
   const [enabled, setEnabled] = useState(open);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -30,14 +30,25 @@ export function MenuPublicToggle({ open }: { open: boolean }) {
       <button
         aria-checked={enabled}
         aria-label={enabled ? "QR menü açık. Kapatmak için dokunun." : "QR menü kapalı. Açmak için dokunun."}
-        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-card pr-1.5 pl-3 text-sm font-medium disabled:opacity-60"
+        className={
+          compact
+            ? "inline-flex h-11 shrink-0 items-center justify-center disabled:opacity-60"
+            : "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-card pr-1.5 pl-3 text-sm font-medium disabled:opacity-60"
+        }
         disabled={pending}
         onClick={toggle}
         role="switch"
+        title={error || (enabled ? "QR menü açık" : "QR menü kapalı")}
         type="button"
       >
-        <span>{enabled ? "Açık" : "Kapalı"}</span>
-        <span className={enabled ? "relative h-6 w-11 rounded-full bg-pine transition-colors" : "relative h-6 w-11 rounded-full bg-ink/15 transition-colors"}>
+        {compact ? null : <span>{enabled ? "Açık" : "Kapalı"}</span>}
+        <span
+          className={
+            enabled
+              ? "relative h-6 w-11 rounded-full bg-pine transition-colors"
+              : "relative h-6 w-11 rounded-full bg-ink/15 transition-colors"
+          }
+        >
           <span
             className={
               enabled
@@ -47,7 +58,7 @@ export function MenuPublicToggle({ open }: { open: boolean }) {
           />
         </span>
       </button>
-      {error ? <p className="basis-full text-xs leading-5 text-danger">{error}</p> : null}
+      {error && !compact ? <p className="basis-full text-xs leading-5 text-danger">{error}</p> : null}
     </>
   );
 }
