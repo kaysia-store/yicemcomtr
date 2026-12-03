@@ -15,7 +15,7 @@ export function MenuSectionNav() {
   const pathname = usePathname();
 
   return (
-    <div className="mb-6 flex flex-wrap gap-1 rounded-full border border-line bg-card p-1">
+    <div className="no-scrollbar mb-6 flex gap-1 overflow-x-auto rounded-full border border-line bg-card p-1">
       {tabs.map((tab) => {
         const active =
           tab.href === "/admin/products"
@@ -26,8 +26,8 @@ export function MenuSectionNav() {
             aria-current={active ? "page" : undefined}
             className={
               active
-                ? "rounded-full bg-accent px-3 py-1.5 text-sm text-white"
-                : "rounded-full px-3 py-1.5 text-sm text-ink hover:bg-paper"
+                ? "shrink-0 rounded-full bg-accent px-3 py-1.5 text-sm whitespace-nowrap text-white"
+                : "shrink-0 rounded-full px-3 py-1.5 text-sm whitespace-nowrap text-ink hover:bg-paper"
             }
             href={tab.href}
             key={tab.href}

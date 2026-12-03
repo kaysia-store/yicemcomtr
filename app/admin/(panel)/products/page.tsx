@@ -71,6 +71,7 @@ async function ProductsContent() {
                         {formatPrice(product.price)} · {product.isPublished ? "Yayında" : "Gizli"}
                       </p>
                     </div>
+                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                     <SortButtons
                       action={moveProduct}
                       extra={{ categoryId: product.categoryId }}
@@ -88,6 +89,7 @@ async function ProductsContent() {
                     >
                       Sil
                     </ConfirmSubmit>
+                    </div>
                   </li>
                 ))}
               </ul>

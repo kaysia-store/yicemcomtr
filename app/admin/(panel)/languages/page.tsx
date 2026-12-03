@@ -40,6 +40,7 @@ async function LanguagesContent() {
                 {language.isActive ? " · Yayında" : " · Gizli"}
               </p>
             </div>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <Link className="btn btn-secondary" href={`/admin/languages/${language.code}`}>
               Çeviriler
             </Link>
@@ -60,6 +61,7 @@ async function LanguagesContent() {
                 Sil
               </ConfirmSubmit>
             )}
+            </div>
           </li>
         ))}
       </ul>

@@ -51,6 +51,7 @@ async function CategoriesContent() {
                 <p className="font-medium">{category.name}</p>
                 <p className="text-xs text-muted">{category.isPublished ? "Yayında" : "Gizli"}</p>
               </div>
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               <SortButtons
                 action={moveCategory}
                 id={category.id}
@@ -67,6 +68,7 @@ async function CategoriesContent() {
               >
                 Sil
               </ConfirmSubmit>
+              </div>
             </li>
           ))}
         </ul>

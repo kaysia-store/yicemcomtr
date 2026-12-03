@@ -64,6 +64,7 @@ async function ExtrasContent() {
                   {item.boundCategoryCount > 0 ? ` · ${item.boundCategoryCount} kategori` : ""}
                 </p>
               </div>
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               <SortButtons action={moveExtraOption} id={item.id} index={index} total={result.extras.length} />
               <Link className="btn btn-secondary" href={`/admin/extras/${item.id}`}>
                 Düzenle
@@ -74,6 +75,7 @@ async function ExtrasContent() {
               >
                 Sil
               </ConfirmSubmit>
+              </div>
             </li>
           ))}
         </ul>

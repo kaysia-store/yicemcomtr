@@ -1,34 +1,53 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { setMenuPublicEnabled } from "@/app/admin/actions/orders";
 
 export function MenuPublicToggle({ open }: { open: boolean }) {
+  const [enabled, setEnabled] = useState(open);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
+  useEffect(() => {
+    setEnabled(open);
+  }, [open]);
+
   function toggle() {
+    const next = !enabled;
+    setEnabled(next);
     setError("");
     startTransition(async () => {
-      const result = await setMenuPublicEnabled(!open);
-      if (!result.ok) setError(result.message);
+      const result = await setMenuPublicEnabled(next);
+      if (!result.ok) {
+        setEnabled(!next);
+        setError(result.message);
+      }
     });
   }
 
   return (
-    <details className="mt-2 rounded-2xl border border-line bg-paper px-3 py-2">
-      <summary className="cursor-pointer list-none text-center text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-        {open ? "QR menü açık" : "QR menü bakımda"}
-      </summary>
+    <>
       <button
-        className={open ? "btn btn-secondary mt-2 w-full" : "btn btn-primary mt-2 w-full"}
+        aria-checked={enabled}
+        aria-label={enabled ? "QR menü açık. Kapatmak için dokunun." : "QR menü kapalı. Açmak için dokunun."}
+        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-card pr-1.5 pl-3 text-sm font-medium disabled:opacity-60"
         disabled={pending}
         onClick={toggle}
+        role="switch"
         type="button"
       >
-        {pending ? "Kaydediliyor…" : open ? "Menüyü kapat" : "Menüyü aç"}
+        <span>{enabled ? "Açık" : "Kapalı"}</span>
+        <span className={enabled ? "relative h-6 w-11 rounded-full bg-pine transition-colors" : "relative h-6 w-11 rounded-full bg-ink/15 transition-colors"}>
+          <span
+            className={
+              enabled
+                ? "absolute top-0.5 left-5 size-5 rounded-full bg-white shadow-sm transition-[left]"
+                : "absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-[left]"
+            }
+          />
+        </span>
       </button>
-      {error ? <p className="mt-2 text-center text-xs leading-5 text-danger">{error}</p> : null}
-    </details>
+      {error ? <p className="basis-full text-xs leading-5 text-danger">{error}</p> : null}
+    </>
   );
 }
