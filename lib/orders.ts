@@ -47,6 +47,7 @@ export type OrderSettings = {
   cutPaper: boolean;
   menuOrderEnabled: boolean;
   menuWhatsappEnabled: boolean;
+  menuPublicEnabled: boolean;
 };
 
 export const defaultOrderSettings: OrderSettings = {
@@ -59,6 +60,7 @@ export const defaultOrderSettings: OrderSettings = {
   cutPaper: true,
   menuOrderEnabled: false,
   menuWhatsappEnabled: true,
+  menuPublicEnabled: true,
 };
 
 export function mapOrderSettings(data: Record<string, unknown> | null | undefined): OrderSettings {
@@ -73,6 +75,7 @@ export function mapOrderSettings(data: Record<string, unknown> | null | undefine
     cutPaper: data.cut_paper !== false,
     menuOrderEnabled: data.menu_order_enabled === true,
     menuWhatsappEnabled: data.menu_whatsapp_enabled !== false,
+    menuPublicEnabled: data.menu_public_enabled !== false,
   };
 }
 

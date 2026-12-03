@@ -41,6 +41,8 @@
     "closedLaterToday": "Wir haben gerade geschlossen. Heute öffnen wir um 09:00.",
     "closedTomorrow": "Wir haben gerade geschlossen. Morgen öffnen wir um 09:00.",
     "closedMonday": "Wir haben gerade geschlossen. Montag öffnen wir um 09:00.",
+    "maintenanceTitle": "Die Seite wird gerade gewartet",
+    "maintenanceBody": "Die Speisekarte öffnet in Kürze wieder.",
     "cart": "Warenkorb",
     "cartEmpty": "Ihr Warenkorb ist leer.",
     "increase": "Erhöhen",

@@ -5,6 +5,7 @@ import { setRequestLocale } from "next-intl/server";
 import { LoadingState } from "@/components/loading-state";
 import { LoadError } from "@/components/load-error";
 import { MenuBoard } from "@/components/menu/menu-board";
+import { MenuHold } from "@/components/menu/menu-hold";
 import { getPublicMenu } from "@/lib/menu";
 import { place, placeDescription, placeJsonLd } from "@/lib/place";
 import { localePattern } from "@/lib/validators";
@@ -38,6 +39,8 @@ async function MenuContent({ params }: { params: Promise<{ locale: string }> }) 
     if (result.reason === "inactive") notFound();
     return <LoadError message={result.message} reason={result.reason} />;
   }
+
+  if (!result.menu.menuPublicEnabled) return <MenuHold locale={locale} />;
 
   return (
     <>

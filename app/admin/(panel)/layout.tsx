@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { logout } from "@/app/admin/actions/settings";
+import { MenuPublicToggle } from "@/components/admin/menu-public-toggle";
 import { AdminNav } from "@/components/admin/nav";
 import { OrdersLiveProvider } from "@/components/admin/orders-live-context";
 import { countNewOrders } from "@/lib/admin-orders";
@@ -20,12 +21,15 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
 async function AdminFrame({ children }: { children: React.ReactNode }) {
   await connection();
   let label = "İnceleme modu";
+  let menuPublic = true;
   if (getSupabaseEnv()) {
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
     label = user?.email ?? "Yönetici";
+    const { data, error } = await supabase.from("order_settings").select("menu_public_enabled").eq("id", 1).maybeSingle();
+    if (!error && data) menuPublic = data.menu_public_enabled !== false;
   }
   const [newOrders] = await Promise.all([countNewOrders(), purgeExpiredOrderCustomerData()]);
 
@@ -50,6 +54,7 @@ async function AdminFrame({ children }: { children: React.ReactNode }) {
             >
               QR menüye git
             </a>
+            <MenuPublicToggle open={menuPublic} />
           </div>
           <AdminNav />
           <div className="mt-auto px-3 py-4">

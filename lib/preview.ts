@@ -340,6 +340,7 @@ export function previewPublicMenu(locale: string): { ok: true; menu: MenuPayload
       categories,
       orderEnabled: false,
       whatsappEnabled: true,
+      menuPublicEnabled: true,
     },
   };
 }

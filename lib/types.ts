@@ -127,6 +127,7 @@ export type MenuPayload = {
   categories: MenuCategory[];
   orderEnabled: boolean;
   whatsappEnabled: boolean;
+  menuPublicEnabled: boolean;
 };
 
 export type CategoryListItem = {

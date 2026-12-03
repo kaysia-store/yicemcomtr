@@ -87,7 +87,7 @@ export async function getPublicMenu(
   }
 
   try {
-    const [settingsResult, languagesResult, categoriesResult, orderSettingsResult] = await Promise.all([
+    const [settingsResult, languagesResult, categoriesResult, orderSettingsResult, publicMenuResult] = await Promise.all([
       loadRestaurantSettings(supabase),
       supabase.from("languages").select("code, name, is_active, sort_order").order("sort_order"),
       supabase
@@ -137,6 +137,7 @@ export async function getPublicMenu(
         .select("menu_order_enabled, menu_whatsapp_enabled")
         .eq("id", 1)
         .maybeSingle(),
+      supabase.from("order_settings").select("menu_public_enabled").eq("id", 1).maybeSingle(),
     ]);
 
     const error = settingsResult.error ?? languagesResult.error ?? categoriesResult.error;
@@ -145,6 +146,9 @@ export async function getPublicMenu(
     const ordering = orderSettingsResult.error
       ? defaultOrderSettings
       : mapOrderSettings(orderSettingsResult.data as Record<string, unknown> | null);
+    const menuPublicEnabled = publicMenuResult.error
+      ? true
+      : (publicMenuResult.data as { menu_public_enabled?: boolean } | null)?.menu_public_enabled !== false;
 
     const defaultLocale = settingsResult.data?.default_locale ?? "tr";
     const languages = (languagesResult.data ?? []) as {
@@ -188,6 +192,7 @@ export async function getPublicMenu(
         categories,
         orderEnabled: ordering.menuOrderEnabled,
         whatsappEnabled: ordering.menuWhatsappEnabled,
+        menuPublicEnabled,
       },
     };
   } catch (error) {

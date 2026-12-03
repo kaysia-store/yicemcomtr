@@ -41,6 +41,8 @@
     "closedLaterToday": "We're closed right now. We open today at 09:00.",
     "closedTomorrow": "We're closed right now. We open tomorrow at 09:00.",
     "closedMonday": "We're closed right now. We open Monday at 09:00.",
+    "maintenanceTitle": "The site is under maintenance",
+    "maintenanceBody": "The menu will open again shortly.",
     "cart": "Cart",
     "cartEmpty": "Your cart is empty.",
     "increase": "Increase",

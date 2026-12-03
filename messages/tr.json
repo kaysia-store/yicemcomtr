@@ -41,6 +41,8 @@
     "closedLaterToday": "Şu an kapalıyız, bugün 09:00'da açılıyoruz.",
     "closedTomorrow": "Şu an kapalıyız, yarın 09:00'da açılıyoruz.",
     "closedMonday": "Şu an kapalıyız, pazartesi 09:00'da açılıyoruz.",
+    "maintenanceTitle": "Şu an site bakımda",
+    "maintenanceBody": "Menü kısa süre sonra açılacak.",
     "cart": "Sepet",
     "cartEmpty": "Sepetiniz boş.",
     "increase": "Artır",

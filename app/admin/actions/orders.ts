@@ -62,6 +62,15 @@ export async function placeOrder(input: {
   const supabase = createPublicClient();
   if (!supabase) return { ok: false, message: "Supabase bağlantısı yok." };
 
+  const { data: publicRow, error: publicError } = await supabase
+    .from("order_settings")
+    .select("menu_public_enabled")
+    .eq("id", 1)
+    .maybeSingle();
+  if (!publicError && publicRow?.menu_public_enabled === false) {
+    return { ok: false, message: "Menü bakımda. Sipariş şu an alınmıyor." };
+  }
+
   const { data: settingsRow, error: settingsError } = await supabase
     .from("order_settings")
     .select("menu_order_enabled")
@@ -129,6 +138,26 @@ export async function placeOrder(input: {
 
   revalidatePath("/admin/orders");
   return { ok: true, id };
+}
+
+export async function setMenuPublicEnabled(enabled: boolean) {
+  const admin = await requireAdmin();
+  if (!admin.ok) return { ok: false as const, message: admin.message };
+
+  const { error } = await admin.supabase.from("order_settings").update({ menu_public_enabled: enabled }).eq("id", 1);
+  if (error) {
+    if (/menu_public_enabled|schema cache|PGRST204|does not exist/i.test(error.message)) {
+      return {
+        ok: false as const,
+        message: "Bakım anahtarı veritabanında yok. supabase/migrations/0018_menu_public.sql dosyasını çalıştırın.",
+      };
+    }
+    return { ok: false as const, message: "Menü durumu kaydedilemedi." };
+  }
+
+  revalidateMenu();
+  revalidatePath("/admin", "layout");
+  return { ok: true as const, enabled };
 }
 
 export async function setOrderStatus(id: string, status: OrderStatus) {
